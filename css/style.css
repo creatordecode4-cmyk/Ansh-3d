@@ -183,7 +183,7 @@ h1 { font-size: min(82vw, 37vh); font-size: min(82vw, 37svh); line-height: .77; 
 .links { margin-top: clamp(2rem, 5vw, 4rem); display: grid; gap: .75rem; }
 .links a { display: flex; flex-direction: column; justify-content: space-between; gap: .3rem; padding: 1.15rem 1.35rem 1.2rem; border-radius: 1.25rem; border: 2px solid var(--bg); background: var(--peach); text-decoration: none; transition: background .2s, color .2s; }
 .links span { font: 400 clamp(2.5rem, 5vw, 4rem)/1 var(--head); text-transform: uppercase; }
-.links em { font-style: normal; font-weight: 550; overflow-wrap: anywhere; }
+.links em { font-style: normal; font-size: clamp(.875rem, 4.5vw, 1.0625rem); font-weight: 550; overflow-wrap: anywhere; }
 .links li:first-child a[href] { background: var(--bg); color: var(--cream); }
 .links a[href]:hover { background: var(--maroon); border-color: var(--maroon); color: var(--cream); }
 .links a:not([href]) { border-style: dashed; cursor: default; }
@@ -275,7 +275,7 @@ footer a { padding: .7rem 0; margin: -.7rem 0; text-underline-offset: .3em; }
   .stage { height: auto; aspect-ratio: 4 / 5; max-height: 82vh; width: 100%; }
   .steps li, .steps li:last-child { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; padding: 0; }
   .contact-slate { width: clamp(12rem, 16vw, 17rem); right: 6%; top: -6rem; }
-  .links { position: relative; z-index: 2; grid-template-columns: 1.4fr 1fr 1fr; }
+  .links { position: relative; z-index: 2; grid-template-columns: 1.4fr 1fr; }
   .links a { min-height: 11rem; }
   .contact h2 { font-size: 19.8vw; white-space: nowrap; }
 }

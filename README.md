@@ -7,7 +7,7 @@ Portfolio site for Ansh, 3D ad creator. Plain HTML, CSS and JavaScript with GSAP
 | File | What it holds |
 |---|---|
 | `videos.js` | Every ad: title, description, tools, YouTube ID, 16:9 or 9:16. Also the hero loop |
-| `config.js` | WhatsApp, email, Instagram |
+| `config.js` | Email, Instagram |
 | `index.html` | All other text |
 
 ### Add a video

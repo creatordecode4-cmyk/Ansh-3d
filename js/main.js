@@ -209,7 +209,6 @@
 
   /* ---------- Contact links ---------- */
   (function () {
-    var wa = String(CONTACT.whatsapp || "").replace(/\D/g, "");
     var mail = String(CONTACT.email || "").trim();
     var ig = String(CONTACT.instagram || "").trim().replace(/^@/, "");
     var hello = CONTACT.message || "";
@@ -220,17 +219,14 @@
       $("em", a).textContent = label;
       if (name !== "email") { a.target = "_blank"; a.rel = "noopener"; }
     }
-    function waLink(msg) { return "https://wa.me/" + wa + "?text=" + encodeURIComponent(msg); }
     function mailLink(msg) { return "mailto:" + mail + "?subject=" + encodeURIComponent("3D ad") + "&body=" + encodeURIComponent(msg); }
-    fill("whatsapp", wa && waLink(hello), "Message me");
     fill("email", mail && mailLink(hello), mail);
     fill("instagram", ig && "https://www.instagram.com/" + encodeURIComponent(ig) + "/", "@" + ig);
 
-    // Service links open a chat that already names the service
+    // Service links open an email that already names the service
     $$("[data-ask]").forEach(function (a) {
       var msg = "Hi Ansh, I'd like to ask about a " + a.dataset.ask + ".";
-      if (wa) { a.href = waLink(msg); a.target = "_blank"; a.rel = "noopener"; }
-      else if (mail) a.href = mailLink(msg);
+      if (mail) a.href = mailLink(msg);
     });
   })();
 
