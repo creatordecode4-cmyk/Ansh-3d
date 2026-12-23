@@ -46,7 +46,9 @@ Then open `http://localhost:8000`. YouTube videos may refuse to play if you open
 
 ## Publish
 
-GitHub repo **Settings > Pages > Build and deployment**: Source "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
+The site is on Vercel: https://ansh-3d.vercel.app. Vercel publishes the `main` branch on every push. There is no build step: Framework Preset "Other", root folder.
+
+It also works on GitHub Pages: **Settings > Pages**, "Deploy from a branch", `main`, `/ (root)`.
 
 If you use a custom domain, update the `canonical` and `og:` links at the top of `index.html`.
 
