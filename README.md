@@ -10,17 +10,20 @@ Portfolio site for Ansh, 3D ad creator. Plain HTML, CSS and JavaScript with GSAP
 | `config.js` | Email, Instagram |
 | `index.html` | All other text |
 
-### Add a video
+### Add or change an ad
 
-1. Upload it to YouTube as **Public** or **Unlisted**, with embedding allowed.
-2. Copy the link or the ID.
-3. In `videos.js`, paste it into `youtubeId` and set `aspect` to `"16:9"` or `"9:16"`.
+Each ad plays in full: silently on its card, and with sound after a tap.
 
-While `youtubeId` is empty, a tap plays the short silent preview instead.
+1. Make a small web copy of the ad (720p MP4, under about 10 MB). With ffmpeg:
+   `ffmpeg -i ad.mp4 -vf scale=1280:-2 -c:v libx264 -b:v 1200k -c:a aac -b:a 128k -movflags +faststart name-full.mp4`
+2. Save it in `assets/ads/` and put its path in `video` in `videos.js`.
+3. Set `aspect` to `"16:9"` or `"9:16"`.
 
-### Change a thumbnail or preview
+To play an ad from YouTube instead, upload it as **Public** or **Unlisted** and paste the link into `youtubeId`. A tap then opens YouTube.
 
-Thumbnails are frames from the ads, saved in `assets/ads/` as 1600 x 900 WebP. To use another frame, save it there and update `poster` in `videos.js`. `preview` is the silent clip that plays on the card: give the path without the ending, and keep a `.webm` and an `.mp4` version.
+### Change a thumbnail
+
+Thumbnails are frames from the ads, saved in `assets/ads/` as 1600 x 900 WebP. To use another frame, save it there and update `poster` in `videos.js`.
 
 ### Scroll animation
 
@@ -32,7 +35,7 @@ The pieces that tumble behind the page are listed at "Drifting pieces" in `js/ma
 
 The hero shows five seconds of the MAC ad. To change it, put short, silent clips in `assets/video/`, keep each file under about 2 MB, and update `HERO_VIDEO` in `videos.js`. Replace `assets/img/hero-wide.webp` and `hero-tall.webp` too: they show while the video loads and when a visitor has reduced motion on.
 
-Do not commit full ads as MP4. They belong on YouTube. The clips in `assets/ads/` are silent previews of about six seconds.
+Do not commit the original ad files: they are 19 to 70 MB each. Only the small web copies in `assets/ads/` belong here.
 
 The camera, clapperboard, phone, box and other shapes are illustrations made in Blender for this site, not client work.
 

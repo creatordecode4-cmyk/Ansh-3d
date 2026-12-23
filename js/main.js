@@ -51,10 +51,11 @@
 
   /* ---------- Silent loops: created near the screen, playing only in view ---------- */
   var saveData = navigator.connection && navigator.connection.saveData;
-  function sources(v, base) {
-    [["webm", "video/webm"], ["mp4", "video/mp4"]].forEach(function (t) {
+  function sources(v, path) {
+    if (/\.mp4$/.test(path)) v.src = path; // one full ad
+    else [["webm", "video/webm"], ["mp4", "video/mp4"]].forEach(function (t) {
       var s = el("source");
-      s.src = base + "." + t[0]; s.type = t[1];
+      s.src = path + "." + t[0]; s.type = t[1];
       v.append(s);
     });
     v.muted = v.loop = v.playsInline = true;
@@ -84,8 +85,8 @@
   var grid = $("#cards");
   ADS.forEach(function (ad, i) {
     var id = youtubeId(ad.youtubeId), tall = isTall(ad);
-    var card = el("article", "card " + (tall ? "is-tall" : "is-wide") + (tall || ad.size === "half" ? " is-half" : " is-full") + (id ? "" : " is-empty") + (ad.preview ? " has-preview" : ""));
-    var label = id ? "Play with sound" : ad.preview ? "Watch preview" : "Video coming soon";
+    var card = el("article", "card " + (tall ? "is-tall" : "is-wide") + (tall || ad.size === "half" ? " is-half" : " is-full") + (id ? "" : " is-empty") + (ad.video ? " has-video" : ""));
+    var label = id || ad.video ? "Play with sound" : "Video coming soon";
 
     var open = el("button", "card-open");
     open.type = "button";
@@ -104,7 +105,7 @@
     media.append(play);
     open.append(media);
     open.addEventListener("click", function () { openPlayer(ad); });
-    if (ad.preview) loopIn(media, ad.preview, img, 900); // the thumbnail gets a moment first
+    if (ad.video) loopIn(media, ad.video, img, 900); // the thumbnail gets a moment first
 
     var text = el("div", "card-text");
     text.append(el("h3", "", ad.title), el("p", "", ad.description));
@@ -142,14 +143,13 @@
       f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=0&playsinline=1&rel=0";
       frame.append(f);
       link.href = "https://youtu.be/" + id;
-    } else if (ad.preview) {
+    } else if (ad.video) {
       var v = el("video");
-      sources(v, ad.preview);
+      v.src = ad.video;
       v.poster = ad.poster || wireframe(ad);
-      v.controls = true;
+      v.controls = v.playsInline = true;
       frame.append(v);
-      v.play().catch(function () {});
-      $(".player-bar p").textContent = ad.title + ": silent preview, full ad coming soon";
+      v.play().catch(function () {}); // allowed with sound, because it follows a tap
       link.removeAttribute("href");
     } else {
       var img = el("img");
@@ -163,10 +163,12 @@
     player.showModal();
   }
   player.addEventListener("close", function () {
-    frame.textContent = ""; // stops the sound
+    var v = $("video", frame);
+    if (v) { v.pause(); v.removeAttribute("src"); v.load(); } // stops the sound and the download
+    frame.textContent = "";
     root.style.overflow = "";
     if (heroVideo && !heroPaused && scrollY < innerHeight) heroVideo.play().catch(function () {});
-    $$("main video.on").forEach(function (m) { // the previews that are on screen carry on
+    $$("main video.on").forEach(function (m) { // the ads that are on screen carry on
       var r = m.getBoundingClientRect();
       if (m !== heroVideo && r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4) m.play().catch(function () {});
     });

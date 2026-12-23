@@ -2,8 +2,10 @@
    ALL VIDEO DATA LIVES HERE. This is the only file to edit
    when you add, rename or reorder an ad.
 
-   youtubeId    The YouTube ID or the full YouTube link.
-                Leave "" and a tap opens the short silent preview.
+   video        The full ad as one small MP4 (under about 10 MB).
+                It plays silently on the card and with sound on a tap.
+   youtubeId    Optional. A YouTube ID or link. If it is set, a tap
+                opens YouTube instead of the file above.
                 Upload as Public or Unlisted, with embedding allowed.
    aspect       "16:9" for wide ads, "9:16" for reels and Shorts.
    size         "full" for the whole row, "half" for two side by side
@@ -11,8 +13,6 @@
    tools        Shown on the card. Replace with what you really used.
    poster       The thumbnail: a good frame from the ad.
                 Leave "" to use the YouTube thumbnail.
-   preview      A few silent seconds that play on the card. Path without
-                the ending; both .webm and .mp4 must exist. "" for none.
    placeholder  Wireframe shown if there is no thumbnail at all:
                 "stack", "bottle", "drop" or "voice".
    ============================================================ */
@@ -27,7 +27,7 @@ window.ADS = [
     aspect: "16:9",
     size: "full",
     poster: "assets/ads/mac.webp",
-    preview: "assets/ads/mac",
+    video: "assets/ads/mac-full.mp4",
     placeholder: "stack"
   },
   {
@@ -39,7 +39,7 @@ window.ADS = [
     aspect: "16:9",
     size: "half",
     poster: "assets/ads/plumpx.webp",
-    preview: "assets/ads/plumpx",
+    video: "assets/ads/plumpx-full.mp4",
     placeholder: "bottle"
   },
   {
@@ -51,7 +51,7 @@ window.ADS = [
     aspect: "16:9",
     size: "half",
     poster: "assets/ads/nectara.webp",
-    preview: "assets/ads/nectara",
+    video: "assets/ads/nectara-full.mp4",
     placeholder: "drop"
   },
   {
@@ -63,7 +63,7 @@ window.ADS = [
     aspect: "16:9",
     size: "full",
     poster: "assets/ads/voiceover.webp",
-    preview: "assets/ads/voiceover",
+    video: "assets/ads/voiceover-full.mp4",
     placeholder: "voice"
   }
 ];
