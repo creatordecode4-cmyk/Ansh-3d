@@ -72,6 +72,9 @@
     </nav>
   </header>
 
+  <!-- 3D pieces that tumble behind the page as you scroll (filled by main.js) -->
+  <div class="drift" aria-hidden="true"></div>
+
   <main>
     <section class="hero" id="top">
       <div class="hero-media" aria-hidden="true">
@@ -100,6 +103,17 @@
       <h2 data-letters>Selected work</h2>
       <div class="cards" id="cards"></div>
       <noscript><p class="lead">MAC 60s, PlumpX Serum, Nectara 30s and Ad with Voiceover. Turn on JavaScript to watch them.</p></noscript>
+    </section>
+
+    <section class="build" id="build">
+      <div class="build-pin">
+        <h2 aria-label="Taken apart"><span aria-hidden="true">Taken</span> <span aria-hidden="true">apart</span></h2>
+        <div class="build-stage">
+          <img src="assets/build/still.webp" width="720" height="900" alt="A bottle in pieces: cap, collar, label, glass and liquid floating apart" loading="lazy">
+          <canvas width="720" height="900" aria-hidden="true"></canvas>
+        </div>
+        <p class="lead">Cap, glass, liquid and label are separate 3D models. Each one can be lit, moved or recoloured for your ad.</p>
+      </div>
     </section>
 
     <section class="process" id="process">

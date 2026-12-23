@@ -22,13 +22,17 @@ While `youtubeId` is empty, a tap plays the short silent preview instead.
 
 Thumbnails are frames from the ads, saved in `assets/ads/` as 1600 x 900 WebP. To use another frame, save it there and update `poster` in `videos.js`. `preview` is the silent clip that plays on the card: give the path without the ending, and keep a `.webm` and an `.mp4` version.
 
+### Scroll animation
+
+The pieces that tumble behind the page are listed at "Drifting pieces" in `js/main.js`: which piece, where, how big, how fast. "Taken apart" plays the 60 images in `assets/build/` as you scroll. Both stay off for visitors who have reduced motion or data saving on.
+
 ### Replace the hero loop
 
 The hero shows five seconds of the MAC ad. To change it, put short, silent clips in `assets/video/`, keep each file under about 2 MB, and update `HERO_VIDEO` in `videos.js`. Replace `assets/img/hero-wide.webp` and `hero-tall.webp` too: they show while the video loads and when a visitor has reduced motion on.
 
 Do not commit full ads as MP4. They belong on YouTube. The clips in `assets/ads/` are silent previews of about six seconds.
 
-The "Ansh" bottle, phone, box and pearls are illustrations made in Blender for this site, not client work.
+The "Ansh" bottle, can, jar, phone, box and other shapes are illustrations made in Blender for this site, not client work.
 
 ## Preview on your computer
 

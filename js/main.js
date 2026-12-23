@@ -396,6 +396,143 @@
     }
   });
 
+  /* ---------- Drifting pieces ----------
+     Each piece is a sheet of 40 Blender renders of one full tumble. Scroll
+     moves it up the screen at its own speed and turns it; fast scrolling
+     spins it faster. Nothing runs while the page is still.
+     [sheet, section, where in it (0-1), x on phones, x on wide screens (0-1),
+      size, speed (below 1 is far, above 1 is near), turns per screen] */
+  if (!saveData) (function () {
+    var layer = $(".drift"), N = 40, COLS = 8, CELL = 300, sheets = {}, items = [], raf = 0, last = 0, cur = scrollY, spin = 0, W, H;
+    [
+      ["ring", ".hero", 0.95, 0.8, 0.56, 0.7, 0.62, 0.5],
+      ["can", ".work", 0.045, 0.86, 0.84, 1.25, 1.18, -0.55],
+      ["play", ".work", 0.2, 0.9, 0.62, 0.62, 0.7, 0.6],
+      ["jar", ".work", 0.33, 0.84, 0.9, 1.05, 1.12, 0.5],
+      ["ring", ".work", 0.52, 0.92, 0.5, 0.6, 0.66, -0.6],
+      ["bottle", ".work", 0.735, 0.97, 0.95, 1.3, 1.2, 0.55],
+      ["play", ".work", 0.97, 0.8, 0.72, 1, 1.1, -0.5],
+      ["jar", ".build", 0.2, 0.05, 0.06, 0.6, 0.6, 0.5],
+      ["ring", ".build", 0.55, 0.95, 0.93, 0.7, 0.72, -0.5],
+      ["can", ".process", 0.07, 0.88, 0.86, 1.2, 1.15, 0.55],
+      ["play", ".process", 0.4, 0.93, 0.95, 0.7, 0.7, 0.6],
+      ["bottle", ".process", 0.72, 0.9, 0.9, 1.05, 1.1, -0.5],
+      ["ring", ".spin", 0.12, 0.88, 0.45, 0.95, 1.12, 0.5],
+      ["can", ".about", 0.24, 0.86, 0.8, 1.35, 1.16, -0.5],
+      ["jar", ".about", 0.8, 0.8, 0.6, 0.7, 0.68, 0.6],
+      ["play", ".services", 0.08, 0.86, 0.82, 1.15, 1.15, 0.55],
+      ["ring", ".services", 0.5, 0.98, 0.66, 0.6, 0.66, -0.5],
+      ["bottle", ".services", 0.8, 0.9, 0.95, 0.95, 1.1, 0.5]
+    ].forEach(function (d, i) {
+      var far = d[6] < 1, cv = el("canvas"), px = far ? 110 : CELL; // far pieces are drawn small, so they look out of focus
+      cv.width = cv.height = px;
+      layer.append(cv);
+      items.push({ n: d[0], sec: $(d[1]), at: d[2], xs: d[3], xw: d[4], size: d[5], v: d[6], turn: d[7], far: far, cv: cv, ctx: cv.getContext("2d"), px: px, f: -1, seed: i * 0.37, on: false });
+    });
+    function sheet(n) {
+      var s = sheets[n];
+      if (!s) {
+        s = sheets[n] = new Image();
+        s.src = "assets/3d/tumble-" + n + ".webp";
+        s.decode().then(function () { s.ok = true; wake(); }, function () {}); // decoded off the main thread, so scrolling stays smooth
+      }
+      return s;
+    }
+    function measure() {
+      W = doc.documentElement.clientWidth; H = innerHeight;
+      items.forEach(function (o) {
+        var r = o.sec.getBoundingClientRect();
+        o.y = r.top + scrollY + r.height * o.at;
+        o.w = Math.round(Math.min(Math.max(W * 0.2, 104), 230) * o.size);
+        o.x = W * (W < 760 ? o.xs : o.xw) - o.w / 2;
+        o.cv.style.width = o.cv.style.height = o.w + "px";
+      });
+    }
+    function frame(now) {
+      var dt = last ? Math.min(100, now - last) : 16, to = scrollY, step = (to - cur) * (1 - Math.exp(-dt / 105)); // same feel at any frame rate
+      if (Math.abs(to - cur) < 0.3) { cur = to; step = 0; }
+      if (Math.abs(step) > H) { step = 0; cur = to; } // a jump, not a scroll
+      cur += step;
+      spin += step / H * 0.5;
+      var lean = Math.max(-14, Math.min(14, step / dt * 5.6));
+      items.forEach(function (o) {
+        var d = (o.y - cur - H / 2) / H, y = H / 2 + d * H * o.v - o.w / 2;
+        var near = y > -o.w * 1.6 && y < H + o.w * 1.6;
+        if (near) sheet(o.n);
+        var on = near && sheets[o.n].ok;
+        if (on !== o.on) { o.on = on; o.cv.style.visibility = on ? "visible" : "hidden"; }
+        if (!on) return;
+        var t = o.seed - d * o.turn + spin * (o.turn < 0 ? -1 : 1), f = ((Math.round(t * N) % N) + N) % N;
+        if (f !== o.f) {
+          var c = o.ctx;
+          o.f = f;
+          c.globalCompositeOperation = "source-over";
+          c.clearRect(0, 0, o.px, o.px);
+          c.drawImage(sheets[o.n], f % COLS * CELL, Math.floor(f / COLS) * CELL, CELL, CELL, 0, 0, o.px, o.px);
+          var dim = o.far ? 0.5 : W < 760 ? 0.3 : 0; // text sits over them on phones
+          if (dim) { c.globalCompositeOperation = "source-atop"; c.fillStyle = "rgba(52,17,27," + dim + ")"; c.fillRect(0, 0, o.px, o.px); }
+        }
+        var x = o.x + Math.sin(d * 2.2 + o.seed * 6) * o.w * 0.22;
+        o.cv.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + (lean * (o.x > W / 2 ? 1 : -1)).toFixed(2) + "deg)";
+      });
+      raf = cur !== to ? requestAnimationFrame(frame) : 0;
+      last = raf ? now : 0;
+    }
+    function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+    addEventListener("scroll", wake, { passive: true });
+    ST.addEventListener("refresh", function () { measure(); wake(); });
+    measure(); wake();
+  })();
+
+  /* ---------- Taken apart: 60 renders, scrubbed by scroll ----------
+     Files are fetched once. Only the frames near the current one are kept
+     decoded, off the main thread, so drawing is cheap and memory stays low. */
+  (function () {
+    var box = $(".build"), stage = $(".build-stage"), cv = $("canvas", stage), ctx = cv.getContext("2d"), N = 60, AHEAD = 7;
+    var blobs = [], maps = [], busy = [], s = { f: 0 }, shown = -1;
+    if (saveData || !window.createImageBitmap || !window.fetch) return; // the still stays
+    box.classList.add("is-live");
+    function near(i) { return Math.abs(i - Math.round(s.f)) <= AHEAD; }
+    function prepare() {
+      for (var i = 0; i < N; i++) (function (i) {
+        if (!near(i)) {
+          if (maps[i] && i !== shown) { maps[i].close(); maps[i] = null; }
+        } else if (blobs[i] && !maps[i] && !busy[i]) {
+          busy[i] = true;
+          createImageBitmap(blobs[i]).then(function (m) {
+            busy[i] = false; maps[i] = m;
+            if (near(i)) draw();
+          }, function () { busy[i] = false; });
+        }
+      })(i);
+    }
+    function draw() {
+      var i = Math.round(s.f), best = -1;
+      for (var d = 0; d < N && best < 0; d++) best = maps[i - d] ? i - d : maps[i + d] ? i + d : -1;
+      if (best < 0 || best === shown) return;
+      if (shown < 0) $("img", stage).style.visibility = "hidden";
+      shown = best;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(maps[best], 0, 0);
+    }
+    function load() { // every 4th frame first, so it works early on slow networks
+      [0, 2, 1, 3].forEach(function (o) {
+        for (var i = o; i < N; i += 4) (function (i) {
+          fetch("assets/build/" + (i < 10 ? "0" : "") + i + ".webp")
+            .then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+            .then(function (b) { blobs[i] = b; if (near(i)) prepare(); })
+            .catch(function () {}); // a missing frame is skipped
+        })(i);
+      });
+    }
+    ST.create({ trigger: box, start: "top 250%", once: true, onEnter: load });
+    gsap.timeline({ scrollTrigger: { trigger: box, start: "top 35%", end: "bottom bottom", scrub: 0.35 } })
+      .to(s, { f: N - 1, ease: "none", duration: 1, onUpdate: function () { prepare(); draw(); } }, 0)
+      .from(".build h2 span:first-child", { xPercent: -45, ease: "power2.out", duration: 0.3 }, 0)
+      .from(".build h2 span:last-child", { xPercent: 45, ease: "power2.out", duration: 0.3 }, 0)
+      .from(".build .lead", { opacity: 0, y: 40, ease: "power2.out", duration: 0.14 }, 0.3);
+  })();
+
   /* The bottle turns to face you as it arrives */
   (function () {
     var s = { a: -150 };
