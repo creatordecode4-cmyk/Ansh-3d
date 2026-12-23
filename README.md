@@ -16,13 +16,19 @@ Portfolio site for Ansh, 3D ad creator. Plain HTML, CSS and JavaScript with GSAP
 2. Copy the link or the ID.
 3. In `videos.js`, paste it into `youtubeId` and set `aspect` to `"16:9"` or `"9:16"`.
 
-An empty `youtubeId` shows a wireframe placeholder.
+While `youtubeId` is empty, a tap plays the short silent preview instead.
+
+### Change a thumbnail or preview
+
+Thumbnails are frames from the ads, saved in `assets/ads/` as 1600 x 900 WebP. To use another frame, save it there and update `poster` in `videos.js`. `preview` is the silent clip that plays on the card: give the path without the ending, and keep a `.webm` and an `.mp4` version.
 
 ### Replace the hero loop
 
-The bottle in the hero and the process section is an unbranded illustration made in Blender for this site. To use your own footage, put short, silent clips in `assets/video/`, keep each file under about 2 MB, and update `HERO_VIDEO` in `videos.js`. Replace `assets/img/hero-wide.webp` and `hero-tall.webp` too: they show while the video loads and when a visitor has reduced motion on.
+The hero shows five seconds of the MAC ad. To change it, put short, silent clips in `assets/video/`, keep each file under about 2 MB, and update `HERO_VIDEO` in `videos.js`. Replace `assets/img/hero-wide.webp` and `hero-tall.webp` too: they show while the video loads and when a visitor has reduced motion on.
 
-Do not commit full ads as MP4. They belong on YouTube.
+Do not commit full ads as MP4. They belong on YouTube. The clips in `assets/ads/` are silent previews of about six seconds.
+
+The "Ansh" bottle, phone, box and pearls are illustrations made in Blender for this site, not client work.
 
 ## Preview on your computer
 

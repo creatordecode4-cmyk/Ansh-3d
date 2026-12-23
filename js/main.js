@@ -49,15 +49,47 @@
     next();
   }
 
+  /* ---------- Silent loops: created near the screen, playing only in view ---------- */
+  var saveData = navigator.connection && navigator.connection.saveData;
+  function sources(v, base) {
+    [["webm", "video/webm"], ["mp4", "video/mp4"]].forEach(function (t) {
+      var s = el("source");
+      s.src = base + "." + t[0]; s.type = t[1];
+      v.append(s);
+    });
+    v.muted = v.loop = v.playsInline = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+  }
+  function loopIn(box, base, after, delay) {
+    if (!motion || saveData || !("IntersectionObserver" in window)) return; // the still image stays
+    var v = null, wait = 0, inView = false;
+    new IntersectionObserver(function (list) {
+      inView = list[list.length - 1].intersectionRatio >= 0.45;
+      if (inView && !v) {
+        v = el("video");
+        sources(v, base);
+        v.addEventListener("playing", function () { v.classList.add("on"); });
+        after.after(v);
+      }
+      clearTimeout(wait);
+      if (!v) return;
+      if (!inView) v.pause();
+      else wait = setTimeout(function () { if (inView && !player.open) v.play().catch(function () {}); }, delay || 0);
+    }, { threshold: [0, 0.45, 0.8] }).observe(box);
+  }
+  $$("[data-loop]").forEach(function (b) { loopIn(b, b.dataset.loop, $("img", b)); });
+
   /* ---------- Cards ---------- */
   var grid = $("#cards");
   ADS.forEach(function (ad, i) {
     var id = youtubeId(ad.youtubeId), tall = isTall(ad);
-    var card = el("article", "card " + (tall ? "is-tall" : "is-wide") + (id ? "" : " is-empty"));
+    var card = el("article", "card " + (tall ? "is-tall" : "is-wide") + (tall || ad.size === "half" ? " is-half" : " is-full") + (id ? "" : " is-empty") + (ad.preview ? " has-preview" : ""));
+    var label = id ? "Play with sound" : ad.preview ? "Watch preview" : "Video coming soon";
 
     var open = el("button", "card-open");
     open.type = "button";
-    open.setAttribute("aria-label", (id ? "Play " : "Coming soon: ") + ad.title);
+    open.setAttribute("aria-label", label + ": " + ad.title);
     var media = el("span", "card-media");
     var img = el("img");
     img.alt = "";
@@ -66,12 +98,13 @@
     img.height = tall ? 1000 : 900;
     setPoster(img, posterList(ad, id));
     var play = el("span", "play");
-    play.append(el("i"), el("span", "", id ? "Play with sound" : "Video coming soon"));
+    play.append(el("i"), el("span", "", label));
     media.append(img);
     if (ad.tag) media.append(el("span", "tag", ad.tag));
     media.append(play);
     open.append(media);
     open.addEventListener("click", function () { openPlayer(ad); });
+    if (ad.preview) loopIn(media, ad.preview, img, 900); // the thumbnail gets a moment first
 
     var text = el("div", "card-text");
     text.append(el("h3", "", ad.title), el("p", "", ad.description));
@@ -80,12 +113,12 @@
     grid.append(card);
   });
 
-  /* A vertical card with no vertical neighbour gets its own row */
+  /* A half card with no neighbour gets its own row */
   (function () {
     var cards = $$(".card"), i = 0;
     while (i < cards.length) {
-      if (cards[i].classList.contains("is-wide")) { i++; continue; }
-      if (cards[i + 1] && cards[i + 1].classList.contains("is-tall")) { i += 2; continue; }
+      if (cards[i].classList.contains("is-full")) { i++; continue; }
+      if (cards[i + 1] && cards[i + 1].classList.contains("is-half")) { i += 2; continue; }
       cards[i++].classList.add("is-solo");
     }
   })();
@@ -109,6 +142,15 @@
       f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=0&playsinline=1&rel=0";
       frame.append(f);
       link.href = "https://youtu.be/" + id;
+    } else if (ad.preview) {
+      var v = el("video");
+      sources(v, ad.preview);
+      v.poster = ad.poster || wireframe(ad);
+      v.controls = true;
+      frame.append(v);
+      v.play().catch(function () {});
+      $(".player-bar p").textContent = ad.title + ": silent preview, full ad coming soon";
+      link.removeAttribute("href");
     } else {
       var img = el("img");
       img.alt = "";
@@ -116,7 +158,7 @@
       frame.append(img, el("p", "", "Video coming soon"));
       link.removeAttribute("href");
     }
-    if (heroVideo) heroVideo.pause();
+    $$("main video").forEach(function (m) { m.pause(); });
     root.style.overflow = "hidden";
     player.showModal();
   }
@@ -124,17 +166,21 @@
     frame.textContent = ""; // stops the sound
     root.style.overflow = "";
     if (heroVideo && !heroPaused && scrollY < innerHeight) heroVideo.play().catch(function () {});
+    $$("main video.on").forEach(function (m) { // the previews that are on screen carry on
+      var r = m.getBoundingClientRect();
+      if (m !== heroVideo && r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4) m.play().catch(function () {});
+    });
   });
   $(".player-close").addEventListener("click", function () { player.close(); });
   player.addEventListener("click", function (e) { if (e.target === player) player.close(); });
 
   /* ---------- Hero loop ---------- */
   (function () {
-    var data = window.HERO_VIDEO, saveData = navigator.connection && navigator.connection.saveData;
+    var data = window.HERO_VIDEO, btn = $(".hero-pause");
     if (!data || !motion || saveData) return; // the still image stays
     var set = (matchMedia("(orientation: landscape)").matches ? data.wide : data.tall) || data.wide || data.tall;
     if (!set) return;
-    var v = heroVideo = el("video"), btn = $(".hero-pause");
+    var v = heroVideo = el("video");
     v.muted = v.loop = v.playsInline = true;
     v.setAttribute("muted", "");
     v.setAttribute("playsinline", "");
@@ -159,6 +205,101 @@
         e[e.length - 1].intersectionRatio > 0.15 ? (heroPaused || player.open || go()) : v.pause();
       }, { threshold: [0, 0.15, 0.3] }).observe($(".hero"));
     } else go();
+  })();
+
+  /* ---------- Drag to turn: 40 Blender renders per look, loaded on demand ---------- */
+  (function () {
+    var box = $(".spinner"), cv = $("canvas", box), ctx = cv.getContext("2d"), N = 40;
+    var sets = {}, look = "a", old = null, wipe = 1, angle = 0, speed = 0, raf = 0, ready = false;
+    function src(l, i) { return "assets/spin/" + l + (i < 10 ? "0" : "") + i + ".webp"; }
+    function index() { return ((Math.round(angle / 360 * N) % N) + N) % N; }
+    function load(l) {
+      if (sets[l]) return sets[l];
+      var set = sets[l] = [], first = index();
+      for (var k = 0; k < N; k++) (function (i) {
+        var im = new Image();
+        im.onload = function () { im.ok = true; if (l === look || l === old) draw(); };
+        im.src = src(l, i);
+        set[i] = im;
+      })((first + k) % N);
+      return set;
+    }
+    function pick(set) { // nearest frame that has arrived
+      var i = index();
+      for (var d = 0; d <= N / 2; d++) {
+        if (set[(i + d) % N].ok) return set[(i + d) % N];
+        if (set[(i - d + N) % N].ok) return set[(i - d + N) % N];
+      }
+    }
+    function draw() {
+      var a = sets[look] && pick(sets[look]), b = old && pick(sets[old]), y = Math.round(cv.height * wipe);
+      if (b && wipe < 1) ctx.drawImage(b, 0, 0);
+      if (a && y > 0) ctx.drawImage(a, 0, 0, cv.width, y, 0, 0, cv.width, y);
+      if (a && wipe > 0 && wipe < 1) { ctx.fillStyle = "#F6E7DF"; ctx.fillRect(0, y - 2, cv.width, 4); }
+    }
+    function say() {
+      var d = ((Math.round(angle) % 360) + 360) % 360;
+      box.setAttribute("aria-valuenow", d);
+      box.setAttribute("aria-valuetext", d + " degrees");
+    }
+    function coast() {
+      speed *= 0.94; angle += speed; draw();
+      raf = Math.abs(speed) > 0.15 ? requestAnimationFrame(coast) : 0;
+      if (!raf) say();
+    }
+    function begin() {
+      if (ready) return;
+      ready = true;
+      load("a");
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { begin(); o.disconnect(); } }, { rootMargin: "600px" }).observe(box);
+    } else begin();
+
+    var x0 = null;
+    box.addEventListener("pointerdown", function (e) {
+      begin(); cancelAnimationFrame(raf); x0 = e.clientX; speed = 0;
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (x0 === null) return;
+      var d = (e.clientX - x0) / box.clientWidth * 270;
+      x0 = e.clientX; angle += d; speed = d; draw();
+      box.classList.add("used");
+    });
+    ["pointerup", "pointercancel"].forEach(function (n) {
+      box.addEventListener(n, function () { if (x0 === null) return; x0 = null; motion ? coast() : say(); });
+    });
+    box.addEventListener("keydown", function (e) {
+      var s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (e.key === "Home") angle = 0; else if (s) angle += s * 360 / N; else return;
+      e.preventDefault(); begin(); cancelAnimationFrame(raf); box.classList.add("used"); draw(); say();
+    });
+
+    /* The new look renders over the old one, top to bottom */
+    $$(".looks button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var l = b.dataset.look;
+        if (l === look) return;
+        begin();
+        $$(".looks button").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
+        old = look; look = l;
+        var im = load(l)[index()], t0 = 0;
+        wipe = 0;
+        function step(t) {
+          if (look !== l) return;
+          t0 = t0 || t;
+          wipe = motion ? Math.min(1, (t - t0) / 650) : 1;
+          draw();
+          if (wipe < 1) requestAnimationFrame(step);
+        }
+        function go() { if (look === l) requestAnimationFrame(step); }
+        im.ok || im.complete ? go() : im.addEventListener("load", go);
+      });
+    });
+
+    window.spinTo = function (deg) { angle = deg; draw(); };
+    window.spinTouched = function () { return box.classList.contains("used"); };
   })();
 
   /* ---------- Contact links ---------- */
@@ -243,10 +384,32 @@
     .to(".hero-media", { yPercent: 22, scale: 1.08, ease: "none" }, 0)
     .to("h1", { yPercent: -14, ease: "none" }, 0);
 
+  /* 3D pieces: each depth moves at its own speed, and leans to the mouse */
+  $$(".floaters img").forEach(function (n, i) {
+    var d = +n.dataset.depth;
+    gsap.from(n, { scale: 0, duration: 1.2, ease: "back.out(1.6)", delay: (root.classList.contains("loading") ? 1.3 : 0.5) + i * 0.12 });
+    gsap.to(n, { y: "+=" + 14 * (1 + d), duration: 2.6 + i * 0.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    gsap.to(n, { yPercent: -170 * d, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.5 } });
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      var to = gsap.quickTo(n, "x", { duration: 1, ease: "power3.out" });
+      $(".hero").addEventListener("pointermove", function (e) { to((0.5 - e.clientX / innerWidth) * 70 * d); });
+    }
+  });
+
+  /* The bottle turns to face you as it arrives */
+  (function () {
+    var s = { a: -150 };
+    gsap.to(s, {
+      a: 0, ease: "none", onUpdate: function () { if (!window.spinTouched()) window.spinTo(s.a); },
+      scrollTrigger: { trigger: ".spinner", start: "top 95%", end: "top 20%", scrub: 0.3 }
+    });
+  })();
+  gsap.fromTo(".contact-bottle", { y: 120, rotate: 14 }, { y: -30, rotate: -5, ease: "none", scrollTrigger: { trigger: ".contact", start: "top bottom", end: "bottom bottom", scrub: 0.5 } });
+
   /* Cards: rise in, then drift inside their frame */
   $$(".card").forEach(function (c) {
     gsap.from($(".card-open", c), { y: 90, scale: 0.94, opacity: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: c, start: "top 90%", once: true } });
-    gsap.fromTo($(".card-media img", c), { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "bottom top", scrub: true } });
+    gsap.fromTo($(".card-media", c), { "--drift": "-4%" }, { "--drift": "4%", ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "bottom top", scrub: true } });
   });
 
   /* Section hand-offs: the outgoing section sinks as the next slides over it */

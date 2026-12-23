@@ -6,3 +6,5 @@ Thumbs.db
 *.blend1
 *.mp4
 !assets/video/*.mp4
+!assets/ads/*.mp4
+!assets/3d/*.mp4

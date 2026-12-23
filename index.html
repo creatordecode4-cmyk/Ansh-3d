@@ -76,8 +76,8 @@
     <section class="hero" id="top">
       <div class="hero-media" aria-hidden="true">
         <picture>
-          <source media="(orientation: landscape)" srcset="assets/img/hero-wide.webp" width="960" height="540">
-          <img src="assets/img/hero-tall.webp" width="540" height="960" alt="" fetchpriority="high">
+          <source media="(orientation: landscape)" srcset="assets/img/hero-wide.webp" width="1280" height="720">
+          <img src="assets/img/hero-tall.webp" width="720" height="1280" alt="" fetchpriority="high">
         </picture>
       </div>
       <div class="hero-body">
@@ -86,6 +86,12 @@
           <p class="hand">Products that stop the scroll.</p>
           <a class="btn" href="#work">Watch my work</a>
         </div>
+      </div>
+      <!-- 3D pieces that float in front of the type -->
+      <div class="floaters" aria-hidden="true">
+        <img class="f1" src="assets/3d/pearl-maroon.webp" width="300" height="301" alt="" data-depth="1.5">
+        <img class="f2" src="assets/3d/pearl-peach.webp" width="300" height="301" alt="" data-depth=".8">
+        <img class="f3" src="assets/3d/pearl-maroon.webp" width="300" height="301" alt="" data-depth=".45">
       </div>
       <button class="hero-pause" type="button" hidden aria-label="Pause background video"><span></span></button>
     </section>
@@ -116,6 +122,23 @@
       </div>
     </section>
 
+    <section class="spin" id="spin">
+      <div class="spin-text">
+        <h2 data-letters>One model. Every angle.</h2>
+        <p class="lead" data-reveal>Drag the bottle to turn it, then change its look. Once your product is built in 3D, a new angle or colour doesn't need a new shoot.</p>
+        <div class="looks" role="group" aria-label="Bottle look">
+          <button type="button" data-look="a" aria-pressed="true"><i style="background:#A9604C"></i>Glass</button>
+          <button type="button" data-look="b" aria-pressed="false"><i style="background:#F6E7DF"></i>Milk</button>
+          <button type="button" data-look="c" aria-pressed="false"><i style="background:#0D0507"></i>Midnight</button>
+        </div>
+      </div>
+      <div class="spinner" tabindex="0" role="slider" aria-label="Turn the bottle" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="Facing front">
+        <img src="assets/spin/a00.webp" width="640" height="800" alt="" loading="lazy" draggable="false">
+        <canvas width="640" height="800"></canvas>
+        <span class="spin-hint" aria-hidden="true">Drag to turn</span>
+      </div>
+    </section>
+
     <section class="about" id="about">
       <h2 data-letters>About</h2>
       <p class="statement" data-lines>3 months into 3D advertising. Learning fast, shipping real work.</p>
@@ -125,16 +148,19 @@
       <h2 data-letters>What I make</h2>
       <ul>
         <li data-reveal>
+          <div class="svc3d" data-loop="assets/3d/svc1"><img src="assets/3d/svc1.webp" width="480" height="480" alt="" loading="lazy"></div>
           <h3>Product ad</h3>
           <p>One product, one clear idea, for your store page or paid ads.</p>
           <a data-ask="product ad" href="#contact">Ask about a product ad</a>
         </li>
         <li data-reveal>
+          <div class="svc3d" data-loop="assets/3d/svc2"><img src="assets/3d/svc2.webp" width="480" height="480" alt="" loading="lazy"></div>
           <h3>Social reel</h3>
           <p>A vertical cut made for Reels, Shorts and Stories.</p>
           <a data-ask="social reel" href="#contact">Ask about a social reel</a>
         </li>
         <li data-reveal>
+          <div class="svc3d" data-loop="assets/3d/svc3"><img src="assets/3d/svc3.webp" width="480" height="480" alt="" loading="lazy"></div>
           <h3>Launch teaser</h3>
           <p>A short film that builds up to a new product or drop.</p>
           <a data-ask="launch teaser" href="#contact">Ask about a launch teaser</a>
@@ -143,6 +169,7 @@
     </section>
 
     <section class="contact" id="contact">
+      <img class="contact-bottle" src="assets/3d/bottle.webp" width="600" height="995" alt="" loading="lazy">
       <h2 data-letters>Got a product?</h2>
       <p class="lead" data-reveal>Send me a photo of it and tell me where the ad will run.</p>
       <ul class="links">
