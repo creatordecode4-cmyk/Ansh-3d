@@ -207,101 +207,6 @@
     } else go();
   })();
 
-  /* ---------- Drag to turn: 40 Blender renders per look, loaded on demand ---------- */
-  (function () {
-    var box = $(".spinner"), cv = $("canvas", box), ctx = cv.getContext("2d"), N = 40;
-    var sets = {}, look = "a", old = null, wipe = 1, angle = 0, speed = 0, raf = 0, ready = false;
-    function src(l, i) { return "assets/spin/" + l + (i < 10 ? "0" : "") + i + ".webp"; }
-    function index() { return ((Math.round(angle / 360 * N) % N) + N) % N; }
-    function load(l) {
-      if (sets[l]) return sets[l];
-      var set = sets[l] = [], first = index();
-      for (var k = 0; k < N; k++) (function (i) {
-        var im = new Image();
-        im.onload = function () { im.ok = true; if (l === look || l === old) draw(); };
-        im.src = src(l, i);
-        set[i] = im;
-      })((first + k) % N);
-      return set;
-    }
-    function pick(set) { // nearest frame that has arrived
-      var i = index();
-      for (var d = 0; d <= N / 2; d++) {
-        if (set[(i + d) % N].ok) return set[(i + d) % N];
-        if (set[(i - d + N) % N].ok) return set[(i - d + N) % N];
-      }
-    }
-    function draw() {
-      var a = sets[look] && pick(sets[look]), b = old && pick(sets[old]), y = Math.round(cv.height * wipe);
-      if (b && wipe < 1) ctx.drawImage(b, 0, 0);
-      if (a && y > 0) ctx.drawImage(a, 0, 0, cv.width, y, 0, 0, cv.width, y);
-      if (a && wipe > 0 && wipe < 1) { ctx.fillStyle = "#F6E7DF"; ctx.fillRect(0, y - 2, cv.width, 4); }
-    }
-    function say() {
-      var d = ((Math.round(angle) % 360) + 360) % 360;
-      box.setAttribute("aria-valuenow", d);
-      box.setAttribute("aria-valuetext", d + " degrees");
-    }
-    function coast() {
-      speed *= 0.94; angle += speed; draw();
-      raf = Math.abs(speed) > 0.15 ? requestAnimationFrame(coast) : 0;
-      if (!raf) say();
-    }
-    function begin() {
-      if (ready) return;
-      ready = true;
-      load("a");
-    }
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (e, o) { if (e[e.length - 1].isIntersecting) { begin(); o.disconnect(); } }, { rootMargin: "600px" }).observe(box);
-    } else begin();
-
-    var x0 = null;
-    box.addEventListener("pointerdown", function (e) {
-      begin(); cancelAnimationFrame(raf); x0 = e.clientX; speed = 0;
-      box.setPointerCapture(e.pointerId);
-    });
-    box.addEventListener("pointermove", function (e) {
-      if (x0 === null) return;
-      var d = (e.clientX - x0) / box.clientWidth * 270;
-      x0 = e.clientX; angle += d; speed = d; draw();
-      box.classList.add("used");
-    });
-    ["pointerup", "pointercancel"].forEach(function (n) {
-      box.addEventListener(n, function () { if (x0 === null) return; x0 = null; motion ? coast() : say(); });
-    });
-    box.addEventListener("keydown", function (e) {
-      var s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-      if (e.key === "Home") angle = 0; else if (s) angle += s * 360 / N; else return;
-      e.preventDefault(); begin(); cancelAnimationFrame(raf); box.classList.add("used"); draw(); say();
-    });
-
-    /* The new look renders over the old one, top to bottom */
-    $$(".looks button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var l = b.dataset.look;
-        if (l === look) return;
-        begin();
-        $$(".looks button").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
-        old = look; look = l;
-        var im = load(l)[index()], t0 = 0;
-        wipe = 0;
-        function step(t) {
-          if (look !== l) return;
-          t0 = t0 || t;
-          wipe = motion ? Math.min(1, (t - t0) / 650) : 1;
-          draw();
-          if (wipe < 1) requestAnimationFrame(step);
-        }
-        function go() { if (look === l) requestAnimationFrame(step); }
-        im.ok || im.complete ? go() : im.addEventListener("load", go);
-      });
-    });
-
-    window.spinTo = function (deg) { angle = deg; draw(); };
-    window.spinTouched = function () { return box.classList.contains("used"); };
-  })();
-
   /* ---------- Contact links ---------- */
   (function () {
     var wa = String(CONTACT.whatsapp || "").replace(/\D/g, "");
@@ -405,24 +310,21 @@
   if (!saveData) (function () {
     var layer = $(".drift"), N = 40, COLS = 8, CELL = 300, sheets = {}, items = [], raf = 0, last = 0, cur = scrollY, spin = 0, W, H;
     [
-      ["ring", ".hero", 0.95, 0.8, 0.56, 0.7, 0.62, 0.5],
-      ["can", ".work", 0.045, 0.86, 0.84, 1.25, 1.18, -0.55],
-      ["play", ".work", 0.2, 0.9, 0.62, 0.62, 0.7, 0.6],
-      ["jar", ".work", 0.33, 0.84, 0.9, 1.05, 1.12, 0.5],
-      ["ring", ".work", 0.52, 0.92, 0.5, 0.6, 0.66, -0.6],
-      ["bottle", ".work", 0.735, 0.97, 0.95, 1.3, 1.2, 0.55],
-      ["play", ".work", 0.97, 0.8, 0.72, 1, 1.1, -0.5],
-      ["jar", ".build", 0.2, 0.05, 0.06, 0.6, 0.6, 0.5],
-      ["ring", ".build", 0.55, 0.95, 0.93, 0.7, 0.72, -0.5],
-      ["can", ".process", 0.07, 0.88, 0.86, 1.2, 1.15, 0.55],
+      ["key", ".hero", 0.95, 0.8, 0.56, 0.7, 0.62, 0.5],
+      ["clapper", ".work", 0.05, 0.84, 0.84, 1.35, 1.18, -0.5],
+      ["gizmo", ".work", 0.2, 0.9, 0.62, 0.75, 0.7, 0.6],
+      ["camera", ".work", 0.33, 0.84, 0.92, 1.2, 1.12, 0.5],
+      ["key", ".work", 0.52, 0.92, 0.5, 0.55, 0.66, -0.6],
+      ["play", ".work", 0.735, 0.93, 0.95, 1, 1.2, 0.55],
+      ["gizmo", ".work", 0.97, 0.8, 0.72, 1.2, 1.1, -0.5],
+      ["camera", ".about", 0.2, 0.84, 0.82, 1.4, 1.16, -0.5],
+      ["key", ".about", 0.85, 0.8, 0.6, 0.6, 0.68, 0.6],
+      ["gizmo", ".process", 0.08, 0.88, 0.86, 1.3, 1.15, 0.55],
       ["play", ".process", 0.4, 0.93, 0.95, 0.7, 0.7, 0.6],
-      ["bottle", ".process", 0.72, 0.9, 0.9, 1.05, 1.1, -0.5],
-      ["ring", ".spin", 0.12, 0.88, 0.45, 0.95, 1.12, 0.5],
-      ["can", ".about", 0.24, 0.86, 0.8, 1.35, 1.16, -0.5],
-      ["jar", ".about", 0.8, 0.8, 0.6, 0.7, 0.68, 0.6],
-      ["play", ".services", 0.08, 0.86, 0.82, 1.15, 1.15, 0.55],
-      ["ring", ".services", 0.5, 0.98, 0.66, 0.6, 0.66, -0.5],
-      ["bottle", ".services", 0.8, 0.9, 0.95, 0.95, 1.1, 0.5]
+      ["clapper", ".process", 0.74, 0.88, 0.9, 1.2, 1.1, -0.5],
+      ["play", ".services", 0.08, 0.86, 0.82, 1.1, 1.15, 0.55],
+      ["key", ".services", 0.5, 0.98, 0.55, 0.55, 0.66, -0.5],
+      ["camera", ".services", 0.8, 0.9, 0.95, 1.1, 1.1, 0.5]
     ].forEach(function (d, i) {
       var far = d[6] < 1, cv = el("canvas"), px = far ? 110 : CELL; // far pieces are drawn small, so they look out of focus
       cv.width = cv.height = px;
@@ -484,64 +386,36 @@
     measure(); wake();
   })();
 
-  /* ---------- Taken apart: 60 renders, scrubbed by scroll ----------
-     Files are fetched once. Only the frames near the current one are kept
-     decoded, off the main thread, so drawing is cheap and memory stays low. */
+  /* ---------- Made by Ansh: a spiral of ad frames, turned by scroll ----------
+     The frames circle the headline in real 3D: they pass in front of it,
+     then behind it. The spiral starts below the screen and leaves at the top. */
   (function () {
-    var box = $(".build"), stage = $(".build-stage"), cv = $("canvas", stage), ctx = cv.getContext("2d"), N = 60, AHEAD = 7;
-    var blobs = [], maps = [], busy = [], s = { f: 0 }, shown = -1;
-    if (saveData || !window.createImageBitmap || !window.fetch) return; // the still stays
+    var box = $(".reel"), items = $$(".reel-frames span"), n = items.length, STEP = 40, s = { p: 0 }, h, rise, radius, pad;
     box.classList.add("is-live");
-    function near(i) { return Math.abs(i - Math.round(s.f)) <= AHEAD; }
-    function prepare() {
-      for (var i = 0; i < N; i++) (function (i) {
-        if (!near(i)) {
-          if (maps[i] && i !== shown) { maps[i].close(); maps[i] = null; }
-        } else if (blobs[i] && !maps[i] && !busy[i]) {
-          busy[i] = true;
-          createImageBitmap(blobs[i]).then(function (m) {
-            busy[i] = false; maps[i] = m;
-            if (near(i)) draw();
-          }, function () { busy[i] = false; });
-        }
-      })(i);
+    function measure() {
+      h = items[0].offsetHeight;
+      radius = items[0].offsetWidth * 1.48; // wide enough that neighbours never touch
+      rise = h * 0.3;
+      pad = innerHeight * 0.42 / rise;
     }
     function draw() {
-      var i = Math.round(s.f), best = -1;
-      for (var d = 0; d < N && best < 0; d++) best = maps[i - d] ? i - d : maps[i + d] ? i + d : -1;
-      if (best < 0 || best === shown) return;
-      if (shown < 0) $("img", stage).style.visibility = "hidden";
-      shown = best;
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.drawImage(maps[best], 0, 0);
-    }
-    function load() { // every 4th frame first, so it works early on slow networks
-      [0, 2, 1, 3].forEach(function (o) {
-        for (var i = o; i < N; i += 4) (function (i) {
-          fetch("assets/build/" + (i < 10 ? "0" : "") + i + ".webp")
-            .then(function (r) { if (!r.ok) throw 0; return r.blob(); })
-            .then(function (b) { blobs[i] = b; if (near(i)) prepare(); })
-            .catch(function () {}); // a missing frame is skipped
-        })(i);
+      var at = -pad + s.p * (n - 1 + pad * 2);
+      items.forEach(function (o, i) {
+        var k = i - at, y = k * rise, a = k * STEP, c = Math.cos(a * Math.PI / 180);
+        var on = Math.abs(y) < innerHeight * 0.5 + h;
+        o.style.visibility = on ? "visible" : "hidden";
+        if (!on) return;
+        // past the side the frame flips, so it never reads backwards
+        o.style.transform = "translate3d(-50%,-50%,0) translateY(" + y.toFixed(1) + "px) rotateY(" + a.toFixed(2) + "deg) translateZ(" + radius.toFixed(1) + "px)" + (c < 0 ? " rotateY(180deg)" : "");
+        o.firstChild.style.opacity = (0.62 + 0.38 * c).toFixed(3);
       });
     }
-    ST.create({ trigger: box, start: "top 250%", once: true, onEnter: load });
-    gsap.timeline({ scrollTrigger: { trigger: box, start: "top 35%", end: "bottom bottom", scrub: 0.35 } })
-      .to(s, { f: N - 1, ease: "none", duration: 1, onUpdate: function () { prepare(); draw(); } }, 0)
-      .from(".build h2 span:first-child", { xPercent: -45, ease: "power2.out", duration: 0.3 }, 0)
-      .from(".build h2 span:last-child", { xPercent: 45, ease: "power2.out", duration: 0.3 }, 0)
-      .from(".build .lead", { opacity: 0, y: 40, ease: "power2.out", duration: 0.14 }, 0.3);
+    measure(); draw();
+    ST.addEventListener("refresh", function () { measure(); draw(); });
+    gsap.to(s, { p: 1, ease: "none", onUpdate: draw, scrollTrigger: { trigger: box, start: "top 40%", end: "bottom bottom", scrub: 0.4 } });
   })();
 
-  /* The bottle turns to face you as it arrives */
-  (function () {
-    var s = { a: -150 };
-    gsap.to(s, {
-      a: 0, ease: "none", onUpdate: function () { if (!window.spinTouched()) window.spinTo(s.a); },
-      scrollTrigger: { trigger: ".spinner", start: "top 95%", end: "top 20%", scrub: 0.3 }
-    });
-  })();
-  gsap.fromTo(".contact-bottle", { y: 120, rotate: 14 }, { y: -30, rotate: -5, ease: "none", scrollTrigger: { trigger: ".contact", start: "top bottom", end: "bottom bottom", scrub: 0.5 } });
+  gsap.fromTo(".contact-slate", { y: 120, rotate: 16 }, { y: -20, rotate: -4, ease: "none", scrollTrigger: { trigger: ".contact", start: "top bottom", end: "bottom bottom", scrub: 0.5 } });
 
   /* Cards: rise in, then drift inside their frame */
   $$(".card").forEach(function (c) {
@@ -550,7 +424,7 @@
   });
 
   /* Section hand-offs: the outgoing section sinks as the next slides over it */
-  gsap.to(".work .cards", { opacity: 0.35, ease: "none", scrollTrigger: { trigger: ".process", start: "top 60%", end: "top top", scrub: true } });
+  gsap.to(".about > *", { opacity: 0.35, ease: "none", scrollTrigger: { trigger: ".process", start: "top 60%", end: "top top", scrub: true } });
   gsap.to(".services > *", { y: 90, opacity: 0.2, ease: "none", scrollTrigger: { trigger: ".contact", start: "top 75%", end: "top 10%", scrub: true } });
 
   /* Process: each step renders over the last, top to bottom */

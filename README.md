@@ -24,7 +24,9 @@ Thumbnails are frames from the ads, saved in `assets/ads/` as 1600 x 900 WebP. T
 
 ### Scroll animation
 
-The pieces that tumble behind the page are listed at "Drifting pieces" in `js/main.js`: which piece, where, how big, how fast. "Taken apart" plays the 60 images in `assets/build/` as you scroll. Both stay off for visitors who have reduced motion or data saving on.
+The pieces that tumble behind the page are listed at "Drifting pieces" in `js/main.js`: which piece, where, how big, how fast. They stay off for visitors who have reduced motion or data saving on.
+
+"Made by Ansh" turns a spiral of frames from the ads. The frames are in `assets/reel/` (800 x 450 WebP). To add one, save it there and add a line to the "reel" section in `index.html`. With reduced motion on, visitors see the same frames as a plain grid.
 
 ### Replace the hero loop
 
@@ -32,7 +34,7 @@ The hero shows five seconds of the MAC ad. To change it, put short, silent clips
 
 Do not commit full ads as MP4. They belong on YouTube. The clips in `assets/ads/` are silent previews of about six seconds.
 
-The "Ansh" bottle, can, jar, phone, box and other shapes are illustrations made in Blender for this site, not client work.
+The camera, clapperboard, phone, box and other shapes are illustrations made in Blender for this site, not client work.
 
 ## Preview on your computer
 
