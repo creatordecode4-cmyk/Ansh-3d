@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+# Full ads belong on YouTube
+*.mov
+*.blend
+*.blend1
+*.mp4
+!assets/video/*.mp4

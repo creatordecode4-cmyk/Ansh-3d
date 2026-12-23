@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ansh | 3D product ads for small and D2C brands</title>
+  <meta name="description" content="Ansh makes 3D product ads, social reels and launch teasers for small and D2C brands. Products that stop the scroll.">
+  <meta name="theme-color" content="#1A0B10">
+  <link rel="canonical" href="https://creatordecode4-cmyk.github.io/Ansh-3d/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ansh | 3D product ads">
+  <meta property="og:description" content="Products that stop the scroll. 3D ads for small and D2C brands.">
+  <meta property="og:url" content="https://creatordecode4-cmyk.github.io/Ansh-3d/">
+  <meta property="og:image" content="https://creatordecode4-cmyk.github.io/Ansh-3d/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/league-gothic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+
+  <script>
+    /* Runs before first paint: turns on motion only when it is wanted,
+       and shows the preloader once per visit. */
+    (function (d) {
+      var c = d.documentElement.classList;
+      c.add("js");
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      c.add("motion");
+      try {
+        if (sessionStorage.getItem("seen")) return;
+        sessionStorage.setItem("seen", "1");
+      } catch (e) {}
+      c.add("loading");
+    })(document);
+  </script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to work</a>
+
+  <!-- Preloader: clears tile by tile, like a render. CSS removes it even if scripts fail. -->
+  <div class="loader" aria-hidden="true"><span class="loader-name">Ansh</span></div>
+  <script>
+    (function (d) {
+      if (!d.documentElement.classList.contains("loading")) return;
+      var box = d.querySelector(".loader");
+      var wide = innerWidth > innerHeight;
+      var cols = wide ? 12 : 6, rows = wide ? 7 : 11, tiles = [], frag = d.createDocumentFragment();
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+        var t = d.createElement("i"), dx = x - (cols - 1) / 2, dy = y - (rows - 1) / 2;
+        t.ring = Math.round(Math.max(Math.abs(dx), Math.abs(dy)));
+        t.turn = Math.atan2(dy, dx);
+        tiles.push(t); frag.appendChild(t);
+      }
+      box.style.setProperty("--cols", cols);
+      box.style.setProperty("--rows", rows);
+      box.appendChild(frag);
+      tiles.slice().sort(function (a, b) { return a.ring - b.ring || a.turn - b.turn; })
+        .forEach(function (t, i) { t.style.animationDelay = (320 + 780 * i / tiles.length) + "ms"; });
+    })(document);
+  </script>
+
+  <header class="top">
+    <a class="mark" href="#top">Ansh</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#process">Process</a>
+      <a href="#services">Services</a>
+      <a class="nav-cta" href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-media" aria-hidden="true">
+        <picture>
+          <source media="(orientation: landscape)" srcset="assets/img/hero-wide.webp" width="960" height="540">
+          <img src="assets/img/hero-tall.webp" width="540" height="960" alt="" fetchpriority="high">
+        </picture>
+      </div>
+      <div class="hero-body">
+        <h1 aria-label="3D ads"><span class="word" aria-hidden="true"><span class="ch"><b>3</b></span><span class="ch"><b>D</b></span></span> <span class="word" aria-hidden="true"><span class="ch"><b>A</b></span><span class="ch"><b>D</b></span><span class="ch"><b>S</b></span></span></h1>
+        <div class="hero-foot">
+          <p class="hand">Products that stop the scroll.</p>
+          <a class="btn" href="#work">Watch my work</a>
+        </div>
+      </div>
+      <button class="hero-pause" type="button" hidden aria-label="Pause background video"><span></span></button>
+    </section>
+
+    <section class="work" id="work">
+      <h2 data-letters>Selected work</h2>
+      <div class="cards" id="cards"></div>
+      <noscript><p class="lead">MAC 60s, PlumpX Serum, Nectara 30s and Ad with Voiceover. Turn on JavaScript to watch them.</p></noscript>
+    </section>
+
+    <section class="process" id="process">
+      <h2 data-letters>From brief to final frame</h2>
+      <div class="process-grid">
+        <div class="stage-wrap">
+          <div class="stage" role="img" aria-label="One bottle shown as a brief, a sketch, a lit 3D model and a finished render">
+            <img src="assets/img/stage-1.webp" width="800" height="1000" alt="" loading="lazy">
+            <img src="assets/img/stage-2.webp" width="800" height="1000" alt="" loading="lazy">
+            <img src="assets/img/stage-3.webp" width="800" height="1000" alt="" loading="lazy">
+            <img src="assets/img/stage-4.webp" width="800" height="1000" alt="" loading="lazy">
+          </div>
+        </div>
+        <ol class="steps">
+          <li><h3>Brief</h3><p>You tell me about the product, the buyer and where the ad will run.</p></li>
+          <li><h3>Storyboard</h3><p>I sketch the shots, so you can change the idea while it is still a drawing.</p></li>
+          <li><h3>3D and lighting</h3><p>I build your product in 3D, then light it like a studio shoot.</p></li>
+          <li><h3>Render and sound</h3><p>Final frames, music and effects, exported in the size your platform needs.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <h2 data-letters>About</h2>
+      <p class="statement" data-lines>3 months into 3D advertising. Learning fast, shipping real work.</p>
+    </section>
+
+    <section class="services" id="services">
+      <h2 data-letters>What I make</h2>
+      <ul>
+        <li data-reveal>
+          <h3>Product ad</h3>
+          <p>One product, one clear idea, for your store page or paid ads.</p>
+          <a data-ask="product ad" href="#contact">Ask about a product ad</a>
+        </li>
+        <li data-reveal>
+          <h3>Social reel</h3>
+          <p>A vertical cut made for Reels, Shorts and Stories.</p>
+          <a data-ask="social reel" href="#contact">Ask about a social reel</a>
+        </li>
+        <li data-reveal>
+          <h3>Launch teaser</h3>
+          <p>A short film that builds up to a new product or drop.</p>
+          <a data-ask="launch teaser" href="#contact">Ask about a launch teaser</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2 data-letters>Got a product?</h2>
+      <p class="lead" data-reveal>Send me a photo of it and tell me where the ad will run.</p>
+      <ul class="links">
+        <li><a data-contact="whatsapp"><span>WhatsApp</span><em>Your number here</em></a></li>
+        <li><a data-contact="email"><span>Email</span><em>Your email here</em></a></li>
+        <li><a data-contact="instagram"><span>Instagram</span><em>Your username here</em></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>The ads shown here are concept work. They are not affiliated with any brand shown.</p>
+    <a href="#top">Back to top</a>
+  </footer>
+
+  <dialog class="player" aria-label="Video player">
+    <button class="player-close" type="button" aria-label="Close video"><span></span></button>
+    <div class="player-frame"></div>
+    <div class="player-bar"><p></p><a target="_blank" rel="noopener">Watch on YouTube</a></div>
+  </dialog>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <script src="videos.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
